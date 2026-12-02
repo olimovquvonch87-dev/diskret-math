@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14213d">
+<title>Diskret tuzilmalar</title>
+<style>
+:root{--navy:#14213d;--blue:#2563eb;--bg:#f3f6fc;--ink:#172033;--muted:#667085;--line:#e5eaf3;--green:#16805d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(135deg,#14213d,#244b88);color:white;padding:24px 18px 20px}
+header h1{font-size:22px;line-height:1.2;margin:0 0 8px}header p{margin:0;color:#d8e2f5;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px}
+nav{display:flex;gap:8px;overflow:auto;padding:2px 0 12px;scrollbar-width:thin}
+nav button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:999px;padding:9px 13px;font-weight:650;color:#334155}
+nav button.active{background:var(--blue);color:white;border-color:var(--blue)}
+.card{background:white;border:1px solid #edf0f6;border-radius:18px;padding:16px;margin:0 0 12px;box-shadow:0 3px 12px #1d35570a}
+h2{font-size:22px;line-height:1.25;margin:2px 0 5px;color:var(--navy)}h3{font-size:16px;margin:0 0 8px;color:var(--navy)}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+label{display:block;font-weight:650;font-size:14px;margin:10px 0 5px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #cfd8e6;border-radius:11px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:78px;resize:vertical}
+button.action{background:var(--blue);color:white;border:0;border-radius:11px;padding:11px 14px;font-weight:700;font:inherit;cursor:pointer}
+button.secondary{background:#edf3ff;color:#1d4ed8;border:0;border-radius:10px;padding:9px 12px;font-weight:650}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:90px}
+.choice{display:flex;gap:8px;align-items:center;margin:7px 0}.choice input{width:auto}
+.result{background:#eaf2ff;border-radius:12px;padding:12px;margin-top:12px;overflow-wrap:anywhere}
+.good{color:var(--green);font-weight:700}.bad{color:#b42318;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}th,td{border-bottom:1px solid var(--line);padding:8px 5px;text-align:center}th{background:#f6f8fc}
+.pill{display:inline-block;background:#eef4ff;color:#1d4ed8;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.hidden{display:none}.lesson{border-left:3px solid var(--green);padding:8px 0 8px 12px;color:#344054;font-size:14px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>DISKRET TUZILMALAR</h1>
+  <p>O‘rganish · Hisoblash · Mashq qilish</p>
+</header>
+<main>
+<nav id="nav"></nav>
+<section id="content"></section>
+<footer>O‘quv maqsadida tayyorlangan interaktiv ilova · 1.0</footer>
+</main>
+<script>
+const topics=[
+ ["Mantiq","Mantiqiy amallar"],["Rostlik jadvali","P va Q qiymatlari"],["To‘plamlar","Birlashma, kesishma, ayirma"],
+ ["Kombinatorika","Faktorial va tanlash"],["Graf","Tugun va qirralar"],["Munosabatlar","Asosiy xususiyatlar"],
+ ["Sanoq tizimi","Sonlarni aylantirish"],["Nazariya","Asosiy ta’riflar"]
+];
+let current=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function nav(){ $('nav').innerHTML=topics.map((t,i)=>`<button class="${i===current?'active':''}" onclick="show(${i})">${t[0]}</button>`).join(''); }
+function card(title,body){return `<div class="card"><h3>${title}</h3>${body}</div>`}
+function lesson(title,body){return card(title,`<div class="lesson">${body}</div>`)}
+function page(title,desc,body){return `<div class="card"><h2>${title}</h2><p class="sub">${desc}</p>${body}</div>`}
+function truth(v){return v?'Rost (1)':'Yolg‘on (0)'}
+function show(i){current=i;nav();let c='';
+if(i===0){
+ c=page('Matematik mantiq','Mulohazalar qiymatini tanlang.',`
+ <label>P mulohazasi</label><div class="row"><button class="secondary" onclick="setBool('p',true)">P = Rost</button><button class="secondary" onclick="setBool('p',false)">P = Yolg‘on</button></div>
+ <label>Q mulohazasi</label><div class="row"><button class="secondary" onclick="setBool('q',true)">Q = Rost</button><button class="secondary" onclick="setBool('q',false)">Q = Yolg‘on</button></div>
+ <div id="logicresult" class="result"></div>`)+lesson('Qisqa qoida','AND faqat ikkalasi rost bo‘lsa rost. OR kamida bittasi rost bo‘lsa rost. P → Q faqat P rost, Q yolg‘on bo‘lganda yolg‘on.');
+} else if(i===1){
+ let rows=[[1,1],[1,0],[0,1],[0,0]];
+ c=page('Rostlik jadvali','Ikki mulohaza uchun barcha 4 holat.',`<div style="overflow:auto"><table><thead><tr><th>P</th><th>Q</th><th>¬P</th><th>P∧Q</th><th>P∨Q</th><th>P→Q</th><th>P↔Q</th></tr></thead><tbody>${rows.map(([p,q])=>`<tr>${[p,q,1-p,p&&q?1:0,p||q?1:0,(!p||q)?1:0,p===q?1:0].map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`)
+ +lesson('Eslatma','Rostlik jadvali ifodaning barcha mumkin bo‘lgan qiymatlarda qanday natija berishini ko‘rsatadi. n ta o‘zgaruvchi uchun 2ⁿ qator bo‘ladi.');
+} else if(i===2){
+ c=page('To‘plamlar','Elementlarni vergul bilan ajrating.',`
+ <label>A to‘plami</label><input id="setA" value="1, 2, 3, 4">
+ <label>B to‘plami</label><input id="setB" value="3, 4, 5, 6">
+ <button class="action" style="margin-top:12px" onclick="calcSets()">Hisoblash</button><div id="setResult" class="result"></div>`)
+ +lesson('Ta’riflar','Birlashma — kamida bitta to‘plamda bor elementlar. Kesishma — ikkala to‘plamda ham bor elementlar. Ayirma — birinchi to‘plamda bor, ikkinchisida yo‘q elementlar.');
+} else if(i===3){
+ c=page('Kombinatorika','n va r uchun 0 ≤ r ≤ n ≤ 170. Amaliy natija aniq hisoblanishi uchun 20 gacha qiymatlar tavsiya etiladi.',`
+ <div class="row"><div><label>n qiymati</label><input id="combN" type="number" min="0" max="170" value="5"></div><div><label>r qiymati</label><input id="combR" type="number" min="0" max="170" value="2"></div></div>
+ <button class="action" style="margin-top:12px" onclick="calcComb()">Hisoblash</button><div id="combResult" class="result"></div>`)
+ +lesson('Formulalar','Faktorial: n! = 1·2·…·n. Joylashtirish: A(n,r) = n!/(n−r)!. Tanlash: C(n,r) = n!/[r!(n−r)!].');
+} else if(i===4){
+ c=page('Graf nazariyasi','Oddiy yo‘naltirilmagan graf uchun ko‘rsatkichlar.',`
+ <div class="row"><div><label>Tugunlar (V)</label><input id="graphV" type="number" min="0" value="5"></div><div><label>Qirralar (E)</label><input id="graphE" type="number" min="0" value="4"></div></div>
+ <button class="action" style="margin-top:12px" onclick="calcGraph()">Hisoblash</button><div id="graphResult" class="result"></div>`)
+ +lesson('Qo‘l siqish lemmasi','Yo‘naltirilmagan grafda tugunlar darajalari yig‘indisi qirralar sonining ikki baravariga teng: Σdeg(v) = 2E.');
+} else if(i===5){
+ c=page('Munosabatlar','Juftliklarni a,b; c,d ko‘rinishida kiriting. Tekshiruv uchragan elementlar to‘plamiga nisbatan bajariladi.',`
+ <label>Munosabat R</label><textarea id="relInput">1,1; 1,2; 2,1; 2,2</textarea>
+ <button class="action" style="margin-top:12px" onclick="calcRelation()">Tekshirish</button><div id="relResult" class="result"></div>`)
+ +lesson('Ta’riflar','Refleksiv: har bir a uchun (a,a) mavjud. Simmetrik: (a,b) bo‘lsa, (b,a) ham mavjud. Tranzitiv: (a,b) va (b,c) bo‘lsa, (a,c) ham mavjud.');
+} else if(i===6){
+ c=page('Sanoq tizimlari','Sonni 2–36 asosli sanoq tizimidan aylantiring.',`
+ <label>Son</label><input id="baseNum" value="42">
+ <div class="row"><div><label>Kiritilgan asos</label><input id="baseFrom" type="number" min="2" max="36" value="10"></div><div><label>Natija asosi</label><input id="baseTo" type="number" min="2" max="36" value="2"></div></div>
+ <button class="action" style="margin-top:12px" onclick="calcBase()">Aylantirish</button><div id="baseResult" class="result"></div>`)
+ +lesson('Misol','42₁₀ = 101010₂ = 52₈ = 2A₁₆. Sanoq tizimi asosi raqamlar qanday talqin qilinishini belgilaydi.');
+} else {
+ const lessons=[
+ ['Mulohaza','Faqat rost yoki yolg‘on qiymat qabul qiladigan gap.'],
+ ['To‘plam','Aniq belgilangan obyektlar majmuasi. Elementlar takrorlanmaydi.'],
+ ['Funksiya','Har bir kirish elementiga yagona chiqish elementini mos qo‘yadi.'],
+ ['Graf','G = (V, E): V — tugunlar, E — qirralar to‘plami.'],
+ ['Munosabat','Dekart ko‘paytma A × B ning qism to‘plami.'],
+ ['Algoritm','Masalani yechish uchun aniq va chekli amallar ketma-ketligi.'],
+ ['Kombinatorika','Obyektlarni sanash, tanlash va joylashtirish usullarini o‘rganadi.']];
+ c=page('Asosiy tushunchalar','Diskret matematikaning qisqa konspekti.', '')+lessons.map(x=>card(x[0],`<p style="margin:0">${x[1]}</p>`)).join('');
+}
+$('content').innerHTML=c;
+if(i===0){window.pVal=true;window.qVal=false;updateLogic()}
+if(i===2)calcSets();if(i===3)calcComb();if(i===4)calcGraph();if(i===5)calcRelation();if(i===6)calcBase();
+}
+window.pVal=true;window.qVal=false;
+function setBool(k,v){if(k==='p')pVal=v;else qVal=v;updateLogic()}
+function updateLogic(){let p=!!pVal,q=!!qVal;let el=$('logicresult');if(el)el.innerHTML=`<b>Natijalar</b><br>¬P: ${truth(!p)}<br>P ∧ Q (AND): ${truth(p&&q)}<br>P ∨ Q (OR): ${truth(p||q)}<br>P ⊕ Q (XOR): ${truth(p!==q)}<br>P → Q: ${truth(!p||q)}<br>P ↔ Q: ${truth(p===q)}`}
+function parseSet(s){return [...new Set(s.split(/[,;]/).map(x=>x.trim()).filter(Boolean))]}
+function fmtSet(a){return a.length?'{'+a.sort().join(', ')+'}':'∅'}
+function calcSets(){let el=$('setResult');if(!el)return;let a=parseSet($('setA').value),b=parseSet($('setB').value);el.innerHTML=`A ∪ B = ${fmtSet([...new Set([...a,...b])])}<br>A ∩ B = ${fmtSet(a.filter(x=>b.includes(x)))}<br>A \\ B = ${fmtSet(a.filter(x=>!b.includes(x)))}<br>B \\ A = ${fmtSet(b.filter(x=>!a.includes(x)))}<br>|A| = ${a.length}, |B| = ${b.length}`}
+function fact(n){let r=1n;for(let i=2;i<=n;i++)r*=BigInt(i);return r}
+function calcComb(){let el=$('combResult');if(!el)return;let n=Number($('combN').value),r=Number($('combR').value);if(!Number.isInteger(n)||!Number.isInteger(r)||n<0||r<0||r>n||n>170){el.innerHTML='<span class="bad">Qiymatlarni tekshiring: 0 ≤ r ≤ n ≤ 170.</span>';return}let f=fact(n),a=f/fact(n-r),c=f/(fact(r)*fact(n-r));el.innerHTML=`${n}! = ${f.toString()}<br>A(${n},${r}) = ${a.toString()}<br>C(${n},${r}) = ${c.toString()}`}
+function calcGraph(){let el=$('graphResult');if(!el)return;let v=Number($('graphV').value),e=Number($('graphE').value),max=v*(v-1)/2;if(!Number.isInteger(v)||!Number.isInteger(e)||v<0||e<0||e>max){el.innerHTML='<span class="bad">Qiymat noto‘g‘ri. Oddiy graf uchun 0 ≤ E ≤ V(V−1)/2 bo‘lishi kerak.</span>';return}el.innerHTML=`Tugunlar: ${v}<br>Qirralar: ${e}<br>Darajalar yig‘indisi: ${2*e}<br>To‘liq graf maksimal qirralari: ${max}<br>${v>0?'Bog‘langan bo‘lishi uchun zarur shart: E ≥ V−1':''}`}
+function calcRelation(){let el=$('relResult');if(!el)return;let raw=$('relInput').value.split(';'),pairs=[];for(let token of raw){let a=token.split(',').map(x=>x.trim());if(a.length===2&&a[0]&&a[1])pairs.push(a)}pairs=[...new Map(pairs.map(p=>[p.join('\u0000'),p])).values()];let elems=[...new Set(pairs.flat())];let has=(a,b)=>pairs.some(p=>p[0]===a&&p[1]===b);let refl=elems.every(a=>has(a,a)),sym=pairs.every(([a,b])=>has(b,a)),trans=pairs.every(([a,b])=>pairs.filter(p=>p[0]===b).every(([_,c])=>has(a,c)));el.innerHTML=`Juftliklar: ${pairs.map(p=>'('+p.join(', ')+')').join(', ')||'yo‘q'}<br>Refleksiv: <b>${truth(refl)}</b><br>Simmetrik: <b>${truth(sym)}</b><br>Tranzitiv: <b>${truth(trans)}</b>`}
+function calcBase(){let el=$('baseResult');if(!el)return;let s=$('baseNum').value.trim(),from=Number($('baseFrom').value),to=Number($('baseTo').value);if(from<2||from>36||to<2||to>36||!Number.isInteger(from)||!Number.isInteger(to)){el.innerHTML='<span class="bad">Asos 2 dan 36 gacha butun son bo‘lishi kerak.</span>';return}try{let n=parseInt(s,from);if(!s||Number.isNaN(n)||!Number.isFinite(n)){throw Error()}let clean=s.replace(/^[+-]/,'').toUpperCase();if([...clean].some(ch=>parseInt(ch,36)>=from||!/[0-9A-Z]/.test(ch)))throw Error();el.innerHTML=`O‘nlik tizimda: ${n}<br>${to} asosida: ${n.toString(to).toUpperCase()}`}catch(e){el.innerHTML='<span class="bad">Son kiritilgan asosga mos emas.</span>'}}
+nav();show(0);
+</script>
+</body>
+</html>
